@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Surface Elements on Cones, Planes and Paraboloids</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f0f3;--card:#fbfdfe;--ink:#10303c;--mut:#5b7480;--line:#cddbe1;--acc:#0c6e8f;--red:#d6322a;--grn:#14804f;--pur:#7a3fc4;--trl:#e08a00;--grid:#dbe6ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a20;--card:#15252d;--ink:#e3eef2;--mut:#8fa9b5;--line:#2a414c;--acc:#4cc2e6;--red:#ff6e66;--grn:#4fd89a;--pur:#b98cf2;--trl:#ffb23d;--grid:#22373f}}
+:root[data-theme="dark"]{--bg:#0e1a20;--card:#15252d;--ink:#e3eef2;--mut:#8fa9b5;--line:#2a414c;--acc:#4cc2e6;--red:#ff6e66;--grn:#4fd89a;--pur:#b98cf2;--trl:#ffb23d;--grid:#22373f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+h1{font:italic 400 clamp(26px,5vw,40px)/1.15 "STIX Two Text",Georgia,serif;margin:0 0 6px}
+h2{font:600 15px "IBM Plex Sans",sans-serif;margin:16px 0 4px}.card>h2:first-child{margin-top:0}
+.sub{color:var(--mut);margin:0 0 18px;max-width:72ch}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button,.btn{font:600 14px "IBM Plex Sans",sans-serif;padding:9px 13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"],.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn{font-size:13px;padding:7px 12px;color:var(--acc);border-color:var(--acc)}.btn.p{background:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{display:none;gap:16px}.panel.on{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr);align-items:start}
+.panel.one.on{grid-template-columns:1fr}
+@media(max-width:800px){.panel.on{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+canvas{width:100%;height:auto;display:block;border-radius:6px;touch-action:none}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 3px}
+select,input[type=range],input[type=text]{width:100%}
+select,input[type=text]{padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px "STIX Two Text",Georgia,serif}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:400;margin:6px 12px 0 0}
+.sym{font:16px/1.6 "STIX Two Text",Georgia,serif;padding:8px 10px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 6px 6px 0;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.out{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:10px;font-size:14px}
+.out b{color:var(--mut);font-weight:400}.out span{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{color:var(--mut);font-size:13.5px;margin:8px 0 0}p{margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q{font:18px/1.5 "STIX Two Text",Georgia,serif;margin:6px 0}
+.ok{color:var(--grn);font-weight:600}.no{color:var(--red);font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;background:var(--card)}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Surface elements on cones, planes and paraboloids</h1>
+<p class="sub">See the patch dS that every surface integral adds up: a small tilted piece of the surface sitting above a small shadow cell dA. Explore three real objects, a conical hopper, a deck plate and a dish antenna, then read the solutions and practise similar problems.</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" id="b1">1. Visualize</button>
+<button role="tab" aria-selected="false" id="b2">2. Examples</button>
+<button role="tab" aria-selected="false" id="b3">3. Solutions</button>
+<button role="tab" aria-selected="false" id="b4">4. Practice problems</button>
+<button role="tab" aria-selected="false" id="b5">5. Random practice</button>
+</div>
+
+<section class="panel on" id="p1">
+<div class="card"><canvas id="vc" width="600" height="500" aria-label="Surface element visualizer"></canvas><p class="note">Orange: the shadow cell dA on the floor. Red: the patch dS above it. Green: the unit normal. Drag the picture to rotate.</p></div>
+<div class="card">
+<label for="vs" style="margin-top:0">Object</label><select id="vs"></select><div class="sym" id="veq"></div>
+<label for="vn">Cells: n × n = <span id="vnv"></span> × <span id="vnv2"></span></label><input type="range" id="vn" min="3" max="40" step="1" value="8">
+<div class="two"><div><label for="va" id="val">Patch a: <span id="vav"></span></label><input type="range" id="va" min="0" max="1" step="0.01" value="0.4"></div><div><label for="vb" id="vbl">Patch b: <span id="vbv"></span></label><input type="range" id="vb" min="0" max="1" step="0.01" value="0.3"></div></div>
+<div><label class="chk"><input type="radio" name="col" value="f" checked>colour by integrand</label><label class="chk"><input type="radio" name="col" value="s">colour by stretch factor dS/dA</label></div>
+<div class="out" id="vo"></div><div class="sym" id="vt"></div>
+</div></section>
+
+<section class="panel one" id="p2"><div class="card">
+<h2>Worked examples on cones, planes and paraboloids</h2>
+<p class="note">Each example follows the same recipe: (1) write the surface as z = g(x, y); (2) find dS = √(1 + g_x² + g_y²) dA; (3) identify the shadow region D; (4) substitute z in the integrand; (5) integrate over D. Use the Visualize button to see the surface element for each one.</p>
+<details open><summary>Example 1 (cone): area of a funnel z = √(x² + y²), 0 ≤ z ≤ 3</summary><div class="sym">g_x = x/r, g_y = y/r → dS = √2 dA;  D: disk r ≤ 3
+Area = √2 · π · 3² = 9√2π ≈ 39.98</div><button class="btn" data-go="4">Visualize</button></details>
+<details><summary>Example 2 (cone): ∬ x² dS over the cone z = √(x² + y²), 0 ≤ z ≤ 2</summary><div class="sym">dS = √2 dA, D: r ≤ 2, and x = r cos θ
+∬ x² dS = √2 ∫₀^2π cos²θ dθ ∫₀² r³ dr = √2 · π · 4 = 4√2π ≈ 17.77</div><button class="btn" data-go="5">Visualize</button></details>
+<details><summary>Example 3 (plane): ∬ y dS over the part of 2x + 3y + z = 6 in the first octant</summary><div class="sym">z = 6 − 2x − 3y, g_x = −2, g_y = −3 → dS = √14 dA
+D: triangle with vertices (0,0), (3,0), (0,2)
+∬ y dA = ∫₀² y (3 − 3y/2) dy = [3y²/2 − y³/2]₀² = 2
+∬ y dS = 2√14 ≈ 7.483</div><button class="btn" data-go="6">Visualize</button></details>
+<details><summary>Example 4 (plane over a disk): ∬ z² dS for z = x + y over the unit disk</summary><div class="sym">g_x = g_y = 1 → dS = √3 dA; z² = (x + y)² = x² + 2xy + y²
+∬_D (x² + 2xy + y²) dA = ∬ r² dA + 0 = 2π/4 = π/2   (the xy term is odd)
+∬ z² dS = √3π/2 ≈ 2.721</div><button class="btn" data-go="7">Visualize</button></details>
+<details><summary>Example 5 (paraboloid roof): area of z = 4 − x² − y² above the xy-plane</summary><div class="sym">g_x = −2x, g_y = −2y → dS = √(1 + 4r²) dA; z ≥ 0 gives r ≤ 2
+Area = 2π ∫₀² r √(1 + 4r²) dr = 2π [(1 + 4r²)^(3/2)/12]₀² = (π/6)(17√17 − 1) ≈ 36.18</div><button class="btn" data-go="8">Visualize</button></details>
+<details><summary>Example 6 (paraboloid): ∬ z dS over z = x² + y², 0 ≤ z ≤ 1</summary><div class="sym">z = r², dS = √(1 + 4r²) dA
+∬ z dS = 2π ∫₀¹ r³ √(1 + 4r²) dr;  u = 1 + 4r², r³ dr = (u − 1) du/32
+= (2π/32) ∫₁⁵ (u − 1)√u du = (π/16) [(2/5)u^(5/2) − (2/3)u^(3/2)]₁⁵ ≈ 2.979</div><button class="btn" data-go="9">Visualize</button></details>
+<details><summary>Example 7 (paraboloid): how the dish area grows with depth</summary><div class="sym">A(H) = (π/6)((1 + 4H)^(3/2) − 1) for 0 ≤ z ≤ H
+H = 1: 5.330 m²   H = 2: 13.614 m²
+Doubling the depth multiplies the area by about 2.55, more than double, because the walls get steeper.</div><button class="btn" data-go="10">Visualize</button></details>
+<details><summary>Example 8 (real world): paint for the conical hopper 1 ≤ z ≤ 2 at 0.2 L per m²</summary><div class="sym">Area = √2 · π (2² − 1²) = 3√2π ≈ 13.33 m²
+Paint = 0.2 · 13.33 ≈ 2.67 L (before allowing for waste or a second coat)</div><button class="btn" data-go="11">Visualize</button></details>
+</div></section>
+<section class="panel one" id="p3"><div class="card">
+<h2>Solutions</h2>
+<p class="note">Reading note for problem 1: a conical hopper has the cone shape z = √(x² + y²). The equation as typed (z = x² + y²) describes a paraboloid, so the paraboloid reading is also solved at the end as a bonus.</p>
+<details open><summary>1. Conical hopper z = √(x² + y²), 1 ≤ z ≤ 2: evaluate ∬ z² dS</summary><div class="sym">Step 1 (shape). Project onto the xy-plane. 1 ≤ z ≤ 2 means 1 ≤ r ≤ 2: an annulus D.
+Step 2 (area element). g = √(x² + y²), g_x = x/r, g_y = y/r, so
+  dS = √(1 + g_x² + g_y²) dA = √(1 + 1) dA = √2 dA.
+Step 3 (integrand). On the cone z = r, so z² = r².
+Step 4 (integrate in polar coordinates).
+  ∬ z² dS = √2 ∫₀^2π ∫₁² r² · r dr dθ = √2 · 2π · [r⁴/4]₁² = √2 · 2π · 15/4
+          = (15√2/2) π ≈ 33.32</div>
+<div class="sym">Bonus: if the hopper were the paraboloid z = x² + y², 1 ≤ z ≤ 2:
+  dS = √(1 + 4r²) dA, 1 ≤ r ≤ √2, z² = r⁴
+  ∬ z² dS = 2π ∫₁^√2 r⁵ √(1 + 4r²) dr.  With u = 1 + 4r²: = (2π/128) ∫₅⁹ (u − 1)² √u du
+          = (π/64) [ (2/7)u^(7/2) − (4/5)u^(5/2) + (2/3)u^(3/2) ] from 5 to 9 ≈ 19.92</div><button class="btn" data-go="0">Visualize the hopper</button> <button class="btn" data-go="3">Visualize the paraboloid reading</button></details>
+<details open><summary>2. Deck plate: the part of x + y + z = 1 in the first octant: evaluate ∬ xz dS</summary><div class="sym">Step 1 (shape). z = 1 − x − y, so g_x = g_y = −1 and dS = √(1 + 1 + 1) dA = √3 dA.
+Step 2 (region). The plate lies above D: x ≥ 0, y ≥ 0, x + y ≤ 1 (a triangle).
+Step 3 (integrand). x z = x(1 − x − y).
+Step 4 (integrate).
+  ∬ xz dS = √3 ∫₀¹ ∫₀^(1−x) x(1 − x − y) dy dx
+  inner: ∫₀^(1−x) (1 − x − y) dy = (1 − x)²/2
+  = √3 ∫₀¹ x(1 − x)²/2 dx = (√3/2)(1/2 − 2/3 + 1/4) = (√3/2)(1/12) = √3/24 ≈ 0.0722</div><button class="btn" data-go="1">Visualize the plate</button></details>
+<details open><summary>3. Dish antenna z = x² + y², 0 ≤ z ≤ 1 (metres): area of sheet metal</summary><div class="sym">Step 1. g = x² + y², g_x = 2x, g_y = 2y, so dS = √(1 + 4x² + 4y²) dA = √(1 + 4r²) dA.
+Step 2. D is the unit disk (z ≤ 1 means r ≤ 1).
+Step 3. Area = ∬ dS = ∫₀^2π ∫₀¹ √(1 + 4r²) r dr dθ.
+Step 4. Let u = 1 + 4r², du = 8r dr:
+  ∫₀¹ √(1 + 4r²) r dr = (1/8) ∫₁⁵ √u du = (1/8)(2/3)(5√5 − 1) = (5√5 − 1)/12
+  Area = 2π (5√5 − 1)/12 = (π/6)(5√5 − 1) ≈ 5.330 m²
+So at least about 5.33 m² of sheet metal is needed (plus waste and thickness allowances).</div><button class="btn" data-go="2">Visualize the dish</button></details>
+</div></section>
+
+<section class="panel one" id="p4"><div class="card">
+<h2>Practice problems (10 fixed problems with solutions) <span id="pscore" style="color:var(--mut);font-weight:400"></span></h2>
+<div class="row" id="pnav" style="margin-top:0"></div>
+<div class="q" id="pqt"></div>
+<label for="pans">Your answer (decimal, or expression such as 2*3.1416)</label><input type="text" id="pans" inputmode="decimal" autocomplete="off" style="max-width:360px">
+<div class="row"><button class="btn p" id="pchk">Check</button><button class="btn" id="phint">Hint</button><button class="btn" id="psol">Show solution</button></div>
+<div id="pfb" style="margin-top:10px;min-height:22px"></div><div class="sym" id="pso" style="display:none"></div>
+</div></section>
+
+<section class="panel" id="p5">
+<div class="card"><canvas id="xc" width="600" height="500" aria-label="Practice surface"></canvas><p class="note">Drag to rotate. The picture shows the object in your current problem.</p></div>
+<div class="card">
+<h2>Practice <span id="xsc" style="color:var(--mut);font-weight:400"></span></h2>
+<label for="xf" style="margin-top:0">Shape family</label><select id="xf"><option value="all">Any shape</option><option value="cone">Cones (hoppers)</option><option value="plane">Planes (deck plates)</option><option value="par">Paraboloids (dishes)</option></select>
+<div class="q" id="xqt"></div>
+<label for="xans">Your answer (decimal, or expression such as 2*3.1416)</label><input type="text" id="xans" inputmode="decimal" autocomplete="off">
+<div class="row"><button class="btn p" id="xchk">Check</button><button class="btn" id="xhint">Hint</button><button class="btn" id="xsol">Show solution</button><button class="btn" id="xnew">New problem</button></div>
+<div id="xfb" style="margin-top:10px;min-height:22px"></div><div class="sym" id="xso" style="display:none"></div>
+</div></section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),PI=Math.PI,sin=Math.sin,cos=Math.cos,sq=Math.sqrt,Wd=600;
+const fm=v=>isFinite(v)?(Math.abs(v)<.0005?"0.000":(v<0?"−":"")+Math.abs(v).toFixed(3)):"undefined";
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),ctx=id=>$(id).getContext("2d");
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mk=(k,a)=>a.map(v=>k*v),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),nrm=a=>Math.hypot(...a),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function arr(c,x0,y0,x1,y1,color,w){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(!(L>3))return;c.strokeStyle=c.fillStyle=color;c.lineWidth=w||3;c.lineCap="round";c.setLineDash([]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+const h=Math.min(12,L*.55);c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-h*cos(a-.4),y1-h*sin(a-.4));c.lineTo(x1-h*cos(a+.4),y1-h*sin(a+.4));c.closePath();c.fill()}
+const txt=(c,t,x,y,color)=>{c.fillStyle=color;c.font="italic 18px 'STIX Two Text',serif";c.fillText(t,x,y)};
+const mkV=()=>({yaw:-.8,pitch:.5,sc:1,ctr:[0,0,0],rad:1});
+const proj=(V,q)=>{const cy=cos(V.yaw),sy=sin(V.yaw),cp=cos(V.pitch),sp=sin(V.pitch),x1=q[0]*cy-q[1]*sy,y1=q[0]*sy+q[1]*cy;return[Wd/2+V.sc*x1,250-V.sc*(q[2]*cp+y1*sp),y1*cp-q[2]*sp]};
+const P3=(V,p)=>proj(V,sub(p,V.ctr));
+function scene3(c,V){const r=V.rad,P=q=>proj(V,q);c.fillStyle=col("--card");c.fillRect(0,0,Wd,500);c.strokeStyle=col("--grid");c.lineWidth=1;c.beginPath();
+for(let i=-4;i<=4;i++){const u=i/4*r;let a=P([u,-r,-r]),b=P([u,r,-r]);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);a=P([-r,u,-r]);b=P([r,u,-r]);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke();
+const o=[-r,-r,-r];[["x",[1,0,0]],["y",[0,1,0]],["z",[0,0,1]]].forEach(([n,d])=>{const a=P(o),b=P(add(o,mk(r*.7,d)));arr(c,a[0],a[1],b[0],b[1],col("--mut"),2);txt(c,n,b[0]+5,b[1]-5,col("--mut"))})}
+function rot(cv,V,cb){let k=0,x=0,y=0;cv.onpointerdown=e=>{k=1;x=e.clientX;y=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!k)return;V.yaw+=(e.clientX-x)*.008;V.pitch=Math.max(-1.4,Math.min(1.4,V.pitch+(e.clientY-y)*.008));x=e.clientX;y=e.clientY;cb()};cv.onpointerup=()=>k=0}
+const pal=[[39,64,139],[42,165,165],[244,211,94],[238,108,77]],pcl=u=>{const k=Math.max(0,Math.min(1,u))*3,i=Math.min(2,k|0),f=k-i;return pal[i].map((v,j)=>v+(pal[i+1][j]-v)*f)};
+function bndM(fs){const p=[];fs.forEach(S=>{for(let i=0;i<=12;i++)for(let j=0;j<=12;j++)p.push(S.r(S.u0+(S.u1-S.u0)*i/12,S.v0+(S.v1-S.v0)*j/12))});const lo=[0,1,2].map(k=>Math.min(...p.map(q=>q[k]))),hi=[0,1,2].map(k=>Math.max(...p.map(q=>q[k])));return{ctr:lo.map((v,k)=>(v+hi[k])/2),rad:Math.max(...hi.map((v,k)=>v-lo[k]))/2||1,lo,hi}}
+function mesh(c,V,fs,n,o={}){const Q=[];let lo=1e9,hi=-1e9;fs.forEach(S=>{const g=[];for(let i=0;i<=n;i++){g.push([]);for(let j=0;j<=n;j++)g[i].push(S.r(S.u0+(S.u1-S.u0)*i/n,S.v0+(S.v1-S.v0)*j/n))}
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=g[i][j],b=g[i+1][j],d=g[i+1][j+1],e=g[i][j+1],mid=mk(.25,add(add(a,b),add(d,e))),nm=cross(sub(b,a),sub(e,a)),L=nrm(nm);if(L<1e-12)continue;const nu=mk(1/L,nm),val=o.f?o.f(mid,nu):0;if(o.f){lo=Math.min(lo,val);hi=Math.max(hi,val)}Q.push({q:[a,b,d,e],dep:P3(V,mid)[2],sh:Math.abs(dot(nu,[.35,-.45,.82])),v:val})}});
+Q.sort((p,q)=>q.dep-p.dep);Q.forEach(k=>{const pts=k.q.map(p=>P3(V,p)),rgb=o.f?pcl((k.v-lo)/(hi-lo+1e-9)):(o.base||[12,110,143]),s=o.flat?1:.6+.4*k.sh;c.fillStyle=`rgba(${rgb.map(v=>Math.round(v*s)).join(",")},${o.alpha||.92})`;c.strokeStyle=o.noline?"rgba(0,0,0,0)":"rgba(255,255,255,.3)";c.lineWidth=.6;c.beginPath();pts.forEach((p,t)=>t?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke()})}
+/* ---- Tab 1: the three objects ---- */
+const polar=(a,b)=>[a*cos(b),a*sin(b)],tri=(a,b)=>[a,b*(1-a)];
+const SD=[
+{n:"Conical hopper z = √(x² + y²), 1 ≤ z ≤ 2  (∬ z² dS)",map:polar,J:a=>a,a0:1,a1:2,b0:0,b1:2*PI,g:(x,y)=>sq(x*x+y*y),f:(x,y,z)=>z*z,fn:"z²",ex:7.5*sq(2)*PI,eq:"D: 1 ≤ r ≤ 2 (annulus),  dS = √2 dA\n∬ z² dS = √2 ∫∫ r² · r dr dθ = 15√2π/2",cellA:"r",cellB:"θ"},
+{n:"Deck plate x + y + z = 1, first octant  (∬ xz dS)",map:tri,J:a=>1-a,a0:0,a1:1,b0:0,b1:1,g:(x,y)=>1-x-y,f:(x,y,z)=>x*z,fn:"x z",ex:sq(3)/24,eq:"D: triangle x, y ≥ 0, x + y ≤ 1,  dS = √3 dA\n∬ xz dS = √3 ∫∫ x(1 − x − y) dA = √3/24",cellA:"u (x = u)",cellB:"v (y = v(1 − u))"},
+{n:"Dish antenna z = x² + y², 0 ≤ z ≤ 1  (area)",map:polar,J:a=>a,a0:0,a1:1,b0:0,b1:2*PI,g:(x,y)=>x*x+y*y,f:()=>1,fn:"1",ex:PI/6*(5*sq(5)-1),eq:"D: unit disk,  dS = √(1 + 4r²) dA\nArea = ∫∫ √(1 + 4r²) r dr dθ = (π/6)(5√5 − 1)",cellA:"r",cellB:"θ"},
+{n:"Bonus: paraboloid hopper z = x² + y², 1 ≤ z ≤ 2  (∬ z² dS)",map:polar,J:a=>a,a0:1,a1:sq(2),b0:0,b1:2*PI,g:(x,y)=>x*x+y*y,f:(x,y,z)=>z*z,fn:"z²",ex:(()=>{const F=u=>(2/7)*u**3.5-(4/5)*u**2.5+(2/3)*u**1.5;return PI/64*(F(9)-F(5))})(),eq:"D: 1 ≤ r ≤ √2,  dS = √(1 + 4r²) dA,  z² = r⁴\n∬ z² dS = 2π ∫ r⁵ √(1 + 4r²) dr ≈ 19.92",cellA:"r",cellB:"θ"},
+{n:"Funnel cone z = √(x² + y²), 0 ≤ z ≤ 3  (area)",map:polar,J:a=>a,a0:0,a1:3,b0:0,b1:2*PI,g:(x,y)=>sq(x*x+y*y),f:()=>1,fn:"1",ex:9*sq(2)*PI,eq:"D: disk r ≤ 3,  dS = √2 dA\nArea = √2 π 3² = 9√2π",cellA:"r",cellB:"θ"},
+{n:"Cone 0 ≤ z ≤ 2  (∬ x² dS)",map:polar,J:a=>a,a0:0,a1:2,b0:0,b1:2*PI,g:(x,y)=>sq(x*x+y*y),f:(x,y)=>x*x,fn:"x²",ex:4*sq(2)*PI,eq:"dS = √2 dA,  x = r cos θ\n∬ x² dS = √2 · π · 4 = 4√2π",cellA:"r",cellB:"θ"},
+{n:"Plane 2x + 3y + z = 6, first octant  (∬ y dS)",map:(a,b)=>[a,b*(6-2*a)/3],J:a=>(6-2*a)/3,a0:0,a1:3,b0:0,b1:1,g:(x,y)=>6-2*x-3*y,f:(x,y)=>y,fn:"y",ex:2*sq(14),eq:"dS = √14 dA over the triangle (0,0), (3,0), (0,2)\n∬ y dS = √14 · ∬ y dA = 2√14",cellA:"u (x = u)",cellB:"v (y = v(6 − 2u)/3)"},
+{n:"Plane z = x + y over the unit disk  (∬ z² dS)",map:polar,J:a=>a,a0:0,a1:1,b0:0,b1:2*PI,g:(x,y)=>x+y,f:(x,y,z)=>z*z,fn:"z²",ex:sq(3)*PI/2,eq:"dS = √3 dA;  ∬ (x + y)² dA = π/2\n∬ z² dS = √3π/2",cellA:"r",cellB:"θ"},
+{n:"Paraboloid roof z = 4 − x² − y², z ≥ 0  (area)",map:polar,J:a=>a,a0:0,a1:2,b0:0,b1:2*PI,g:(x,y)=>4-x*x-y*y,f:()=>1,fn:"1",ex:PI/6*(Math.pow(17,1.5)-1),eq:"dS = √(1 + 4r²) dA over r ≤ 2\nArea = (π/6)(17√17 − 1)",cellA:"r",cellB:"θ"},
+{n:"Paraboloid 0 ≤ z ≤ 1  (∬ z dS)",map:polar,J:a=>a,a0:0,a1:1,b0:0,b1:2*PI,g:(x,y)=>x*x+y*y,f:(x,y,z)=>z,fn:"z",ex:(()=>{const F=u=>(2/5)*u**2.5-(2/3)*u**1.5;return PI/16*(F(5)-F(1))})(),eq:"z = r², dS = √(1 + 4r²) dA\n∬ z dS = 2π ∫₀¹ r³ √(1 + 4r²) dr ≈ 2.979",cellA:"r",cellB:"θ"},
+{n:"Paraboloid cap 0 ≤ z ≤ 2  (area)",map:polar,J:a=>a,a0:0,a1:sq(2),b0:0,b1:2*PI,g:(x,y)=>x*x+y*y,f:()=>1,fn:"1",ex:PI/6*(Math.pow(9,1.5)-1),eq:"D: r ≤ √2, dS = √(1 + 4r²) dA\nArea = (π/6)(9^(3/2) − 1) ≈ 13.614",cellA:"r",cellB:"θ"},
+{n:"Hopper paint: cone 1 ≤ z ≤ 2  (area)",map:polar,J:a=>a,a0:1,a1:2,b0:0,b1:2*PI,g:(x,y)=>sq(x*x+y*y),f:()=>1,fn:"1",ex:3*sq(2)*PI,eq:"D: 1 ≤ r ≤ 2, dS = √2 dA\nArea = √2 π (4 − 1) = 3√2π",cellA:"r",cellB:"θ"}];
+SD.forEach((s,i)=>{s.fac=(x,y)=>{const h=1e-5,gx=(s.g(x+h,y)-s.g(x-h,y))/2/h,gy=(s.g(x,y+h)-s.g(x,y-h))/2/h;return{gx,gy,fac:sq(1+gx*gx+gy*gy)}};s.surf=[{r:(a,b)=>{const p=s.map(a,b);return[p[0],p[1],s.g(p[0],p[1])]},u0:s.a0,u1:s.a1,v0:s.b0,v1:s.b1}];s.floor=z0=>({r:(a,b)=>{const p=s.map(a,b);return[p[0],p[1],z0]},u0:s.a0,u1:s.a1,v0:s.b0,v1:s.b1});$("vs").add(new Option(s.n,i))});
+const V1=mkV();
+function dVis(){const S=SD[+$("vs").value],c=ctx("vc"),n=+$("vn").value,b=bndM(S.surf),mode=document.querySelector("input[name=col]:checked").value;V1.rad=b.rad;V1.ctr=b.ctr;V1.sc=165/b.rad;scene3(c,V1);$("vnv").textContent=$("vnv2").textContent=n;
+const z0=b.lo[2]-b.rad*.08;mesh(c,V1,[S.floor(z0)],18,{base:[120,160,190],alpha:.28,flat:1,noline:1});
+mesh(c,V1,S.surf,Math.max(n,10),{f:(p,nu)=>mode=="f"?S.f(p[0],p[1],p[2]):1/Math.max(Math.abs(nu[2]),1e-3)});
+const da=(S.a1-S.a0)/n,db=(S.b1-S.b0)/n,pa=+$("va").value,pb=+$("vb").value,i=Math.min(n-1,Math.floor(pa*n)),j=Math.min(n-1,Math.floor(pb*n)),a0=S.a0+i*da,b0=S.b0+j*db,ac=a0+da/2,bc=b0+db/2;
+const cor=[[a0,b0],[a0+da,b0],[a0+da,b0+db],[a0,b0+db]],xy=cor.map(p=>S.map(p[0],p[1])),fl=xy.map(p=>P3(V1,[p[0],p[1],z0])),tp=xy.map(p=>P3(V1,[p[0],p[1],S.g(p[0],p[1])]));
+c.fillStyle="rgba(224,138,0,.9)";c.beginPath();fl.forEach((p,t)=>t?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();
+c.setLineDash([4,4]);c.strokeStyle=col("--ink");c.lineWidth=1;fl.forEach((p,t)=>{c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(tp[t][0],tp[t][1]);c.stroke()});c.setLineDash([]);
+c.fillStyle="rgba(214,50,42,.9)";c.strokeStyle="#000";c.lineWidth=1.5;c.beginPath();tp.forEach((p,t)=>t?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke();
+const pc=S.map(ac,bc),zc=S.g(pc[0],pc[1]),q=S.fac(pc[0],pc[1]),nv=mk(1/q.fac,[-q.gx,-q.gy,1]),P0=[pc[0],pc[1],zc];const A=P3(V1,P0),B=P3(V1,add(P0,mk(b.rad*.35,nv)));arr(c,A[0],A[1],B[0],B[1],col("--grn"),4);txt(c,"n",B[0]+6,B[1]-6,col("--grn"));
+const dA=S.J(ac)*da*db,dS=q.fac*dA,fv=S.f(pc[0],pc[1],zc);let sum=0;for(let u=0;u<n;u++)for(let v=0;v<n;v++){const aa=S.a0+(u+.5)*da,bb=S.b0+(v+.5)*db,p=S.map(aa,bb);sum+=S.f(p[0],p[1],S.g(p[0],p[1]))*S.fac(p[0],p[1]).fac*S.J(aa)*da*db}
+$("va").value=pa;$("vav").textContent=pa.toFixed(2);$("vbv").textContent=pb.toFixed(2);$("val").firstChild.textContent="Patch "+S.cellA+": ";$("vbl").firstChild.textContent="Patch "+S.cellB+": ";$("veq").textContent=S.eq;
+$("vo").innerHTML=`<b>patch centre (x, y, z)</b><span>(${fm(pc[0])}, ${fm(pc[1])}, ${fm(zc)})</span><b>slopes g_x, g_y</b><span>${fm(q.gx)}, ${fm(q.gy)}</span><b>stretch factor √(1 + g_x² + g_y²)</b><span>${fm(q.fac)}</span><b>shadow cell dA</b><span>${fm(dA)}</span><b>patch area dS = factor · dA</b><span>${fm(dS)}</span><b>integrand ${S.fn} at the patch</b><span>${fm(fv)}</span><b>contribution ${S.fn} · dS</b><span>${fm(fv*dS)}</span><b>Σ over all ${n*n} cells</b><span>${fm(sum)}</span><b>exact value</b><span>${fm(S.ex)}</span><b>error</b><span>${fm(Math.abs(sum-S.ex))}</span>`;
+$("vt").textContent="Every cell of the shadow region is stretched by the factor above to give a patch of the surface. Multiplying by the integrand at the patch and adding all contributions approximates the surface integral; refine the grid and the sum converges to the exact value."}
+["vs","vn","va","vb"].forEach(i=>$(i).oninput=$(i).onchange=dVis);document.querySelectorAll("input[name=col]").forEach(e=>e.onchange=dVis);rot($("vc"),V1,dVis);
+/* ---- Tab 3: practice ---- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)];
+const V4=mkV(),F_=(r,u0,u1,v0,v1)=>({r,u0,u1,v0,v1});
+const coneFr=(a,b)=>[F_((u,v)=>[u*cos(v),u*sin(v),u],a,b,0,2*PI)],plateS=s=>[F_((u,w)=>[u,w*(s-u),s-u-w*(s-u)],0,s,0,1)],plane3=(a,b,c)=>[F_((u,w)=>{const y=w*b*(1-u/a);return[u,y,c*(1-u/a-y/b)]},0,a,0,1)],parab=H=>[F_((u,v)=>[u*cos(v),u*sin(v),u*u],0,sq(H),0,2*PI)];
+const FAM={cone:[0,4,6],plane:[1,5],par:[2,3]};
+let Q=null,sc={ok:0,n:0};
+function newQ(){const fam=$("xf").value,type=fam=="all"?ri(0,6):pick(FAM[fam]);let q={type,solved:false},ans,text,sol,hint,faces;
+if(type==0){const [a,b]=pick([[1,2],[0,1],[0,2],[1,3],[2,3]]),k=ri(0,2),e=k+2,P=(v,p)=>Math.pow(v,p);ans=sq(2)*2*PI*(P(b,e)-P(a,e))/e;faces=coneFr(a,b);const zt=k==0?"1":k==1?"z":"z²";text=`A conical hopper has the shape z = √(x² + y²) between z = ${a} and z = ${b}. Evaluate ∬ ${zt} dS over the hopper surface.`;
+sol=`dS = √2 dA over the annulus ${a} ≤ r ≤ ${b}; on the cone z = r\n∬ ${zt} dS = √2 ∫₀^2π ∫_${a}^${b} r^${k} · r dr dθ = √2 · 2π · (${b}^${e} − ${a}^${e})/${e} = ${fm(ans)}`;hint="On the cone 1 + g_x² + g_y² = 2, so dS = √2 dA. Replace z by r and integrate in polar coordinates over the annulus."}
+else if(type==1){const s=ri(1,3),V=pick([{t:"x z",p:4,c:1/24},{t:"x y",p:4,c:1/24},{t:"z",p:3,c:1/6},{t:"x²",p:4,c:1/12},{t:"z²",p:4,c:1/12}]);ans=sq(3)*V.c*Math.pow(s,V.p);faces=plateS(s);text=`A deck plate is the part of the plane x + y + z = ${s} in the first octant. Evaluate ∬ ${V.t} dS.`;
+sol=`z = ${s} − x − y, g_x = g_y = −1, dS = √3 dA over the triangle x, y ≥ 0, x + y ≤ ${s}\n∬ ${V.t} dS = √3 ∬_D ${V.t.replace(/z/g,`(${s} − x − y)`)} dA = √3 · ${s}^${V.p} · ${V.c==1/24?"1/24":V.c==1/6?"1/6":"1/12"} = ${fm(ans)}`;hint="Substitute z = s − x − y, use dS = √3 dA, and integrate over the triangle (standard values: ∬ xy dA = s⁴/24 and ∬ x² dA = s⁴/12)."}
+else if(type==2){const H=ri(1,3);ans=PI/6*(Math.pow(1+4*H,1.5)-1);faces=parab(H);text=`A dish antenna has the shape z = x² + y², 0 ≤ z ≤ ${H} (m). Use a surface integral to find the area of sheet metal needed.`;
+sol=`dS = √(1 + 4r²) dA, D: r ≤ √${H}\nArea = 2π ∫₀^√${H} r √(1 + 4r²) dr = 2π · [(1 + 4r²)^(3/2)/12]₀^√${H} = (π/6)((${1+4*H})^(3/2) − 1) = ${fm(ans)} m²`;hint="Use u = 1 + 4r², du = 8r dr, after changing to polar coordinates."}
+else if(type==3){const H=ri(1,2),F=u=>(2/5)*Math.pow(u,2.5)-(2/3)*Math.pow(u,1.5),u1=1+4*H;ans=PI/16*(F(u1)-F(1));faces=parab(H);text=`Evaluate ∬ z dS over the paraboloid z = x² + y², 0 ≤ z ≤ ${H}.`;
+sol=`z = r², dS = √(1 + 4r²) dA\n∬ z dS = 2π ∫₀^√${H} r³ √(1 + 4r²) dr; with u = 1 + 4r²: = (π/16)[(2/5)u^(5/2) − (2/3)u^(3/2)] from 1 to ${u1}\n= ${fm(ans)}`;hint="Polar coordinates, then u = 1 + 4r² (so r² = (u − 1)/4 and r dr = du/8)."}
+else if(type==4){const [a,b]=pick([[0,1],[1,2],[0,2],[1,3]]);ans=sq(2)*PI*(Math.pow(b,4)-Math.pow(a,4))/2;faces=coneFr(a,b);text=`Evaluate ∬ (x² + y²) dS over the cone z = √(x² + y²), ${a} ≤ z ≤ ${b}.`;sol=`dS = √2 dA, x² + y² = r²\n∬ r² dS = √2 ∫₀^2π ∫_${a}^${b} r³ dr dθ = √2 · 2π · (${b}⁴ − ${a}⁴)/4 = ${fm(ans)}`;hint="Integrate r² · r in polar coordinates over the annulus and multiply by √2."}
+else if(type==5){const a=ri(1,3),b=ri(1,3),c=ri(1,3);ans=.5*sq(a*a*b*b+b*b*c*c+a*a*c*c);faces=plane3(a,b,c);text=`Find the area of the part of the plane x/${a} + y/${b} + z/${c} = 1 in the first octant.`;sol=`z = ${c}(1 − x/${a} − y/${b}), g_x = −${c}/${a}, g_y = −${c}/${b}\ndS = √(1 + ${c*c}/${a*a} + ${c*c}/${b*b}) dA, D has area ${a}·${b}/2\nArea = (${a*b}/2) · √(1 + ${c*c}/${a*a} + ${c*c}/${b*b}) = ½ √(${a*a*b*b} + ${b*b*c*c} + ${a*a*c*c}) = ${fm(ans)}`;hint="The shadow is a right triangle with legs a and b; multiply its area by the constant stretch factor."}
+else{const [a,b]=pick([[0,1],[1,2],[1,3],[2,3]]);ans=sq(2)*PI*(b*b-a*a);faces=coneFr(a,b);text=`Find the area of the conical hopper z = √(x² + y²) between z = ${a} and z = ${b}.`;sol=`dS = √2 dA over the annulus ${a} ≤ r ≤ ${b}\nArea = √2 · π(${b}² − ${a}²) = ${fm(ans)}`;hint="Area of the annulus times the constant factor √2."}
+Object.assign(q,{ans,text,sol,hint,faces,tol:Math.max(.01,.005*Math.abs(ans))});Q=q;$("xqt").textContent=text;$("xans").value="";$("xfb").textContent="";$("xso").style.display="none";dQ()}
+function dQ(){if(!Q)return;$("xsc").textContent=`   score ${sc.ok} / ${sc.n}`;const c=ctx("xc"),b=bndM(Q.faces);V4.rad=b.rad;V4.ctr=b.ctr;V4.sc=165/b.rad;scene3(c,V4);mesh(c,V4,Q.faces,16,{})}
+function ansv(el){const s=el.value.trim().replace("−","-").replace(/π/g,"3.14159265");if(!/^[\d+\-*\/.()\s]+$/.test(s)||!s)return NaN;try{return Function('"use strict";return ('+s+')')()}catch(e){return NaN}}
+function reveal(){Q.solved=true;$("xso").style.display="block";$("xso").textContent=Q.sol}
+$("xchk").onclick=()=>{const a=ansv($("xans"));if(!isFinite(a)){$("xfb").innerHTML='<span class="no">Enter a number or an expression.</span>';return}if(Q.solved)return;sc.n++;
+if(Math.abs(a-Q.ans)<=Q.tol){sc.ok++;$("xfb").innerHTML='<span class="ok">Correct! Exact value ≈ '+fm(Q.ans)+".</span>";reveal()}else $("xfb").innerHTML='<span class="no">Not quite.</span> Try the hint or reveal the solution.';dQ()};
+$("xans").onkeydown=e=>{if(e.key=="Enter")$("xchk").onclick()};$("xhint").onclick=()=>$("xfb").textContent="Hint: "+Q.hint;$("xsol").onclick=()=>{if(!Q.solved)sc.n++;reveal();dQ()};$("xnew").onclick=newQ;$("xf").onchange=newQ;rot($("xc"),V4,dQ);
+/* ---- Tab 4: fixed practice problems ---- */
+const s2=sq(2),s3=sq(3),Fz=u=>(2/5)*Math.pow(u,2.5)-(2/3)*Math.pow(u,1.5);
+const PSX=[
+{t:"A conical hopper has the shape z = √(x² + y²) between z = 0 and z = 3. Evaluate ∬ z dS over the hopper surface.",ans:18*s2*PI,h:"dS = √2 dA over the disk r ≤ 3 and z = r.",s:"∬ z dS = √2 ∫₀^2π ∫₀³ r · r dr dθ = √2 · 2π · 27/3 = 18√2π ≈ 79.97"},
+{t:"A funnel is the cone z = √(x² + y²) between z = 2 and z = 4. Evaluate ∬ z² dS.",ans:120*s2*PI,h:"Annulus 2 ≤ r ≤ 4, dS = √2 dA, z² = r².",s:"√2 ∫₀^2π ∫₂⁴ r³ dr dθ = √2 · 2π · (256 − 16)/4 = 120√2π ≈ 533.1"},
+{t:"A deck plate is the part of the plane x + y + z = 2 in the first octant. Evaluate ∬ yz dS.",ans:2*s3/3,h:"z = 2 − x − y, dS = √3 dA over the triangle x, y ≥ 0, x + y ≤ 2.",s:"√3 ∬ y(2 − x − y) dA = √3 · 2⁴/24 = 2√3/3 ≈ 1.155"},
+{t:"A bracket is the part of the plane x/2 + y/3 + z/6 = 1 in the first octant. Find its area.",ans:.5*sq(36+324+144),h:"Shadow triangle with legs 2 and 3; slopes g_x = −3, g_y = −2.",s:"z = 6(1 − x/2 − y/3): g_x = −3, g_y = −2, dS = √14 dA, D area = 3\nArea = 3√14 = ½√(2²·3² + 3²·6² + 2²·6²) = ½√504 ≈ 11.225"},
+{t:"A roof panel has the shape z = 4 − x² − y² above the xy-plane. Find its surface area.",ans:PI/6*(Math.pow(17,1.5)-1),h:"dS = √(1 + 4r²) dA over r ≤ 2; use u = 1 + 4r².",s:"Area = 2π ∫₀² r√(1 + 4r²) dr = (π/6)(17^(3/2) − 1) ≈ 36.18"},
+{t:"A dish has the shape z = x² + y², 0 ≤ z ≤ 2. Evaluate ∬ z dS.",ans:PI/16*(Fz(9)-Fz(1)),h:"z = r², polar coordinates, u = 1 + 4r² (so u runs from 1 to 9).",s:"∬ z dS = 2π ∫₀^√2 r³ √(1 + 4r²) dr = (π/16)[(2/5)u^(5/2) − (2/3)u^(3/2)]₁⁹ = (π/16)(79.2 + 0.267) ≈ 15.60"},
+{t:"Find the area of the cone z = √(x² + y²), 0 ≤ z ≤ 2.",ans:4*s2*PI,h:"Constant stretch factor √2 times the area of the disk r ≤ 2.",s:"Area = √2 · π · 2² = 4√2π ≈ 17.77"},
+{t:"Evaluate ∬ x² dS over the part of the plane z = x + y above the unit disk x² + y² ≤ 1.",ans:s3*PI/4,h:"dS = √3 dA and ∬ x² dA over the unit disk is π/4.",s:"√3 ∬ x² dA = √3 · π/4 ≈ 1.360"},
+{t:"A conical hopper z = √(x² + y²), 1 ≤ z ≤ 3, is painted at 0.25 L per m². How many litres are needed?",ans:.25*s2*PI*8,h:"Area of the frustum = √2 π (b² − a²).",s:"Area = √2 π (9 − 1) = 8√2π ≈ 35.54 m²\nPaint = 0.25 · 35.54 ≈ 8.89 L"},
+{t:"A dish z = x² + y², 0 ≤ z ≤ 1.5 (m) is cut from sheet metal costing 12 per m². What is the material cost (area only)?",ans:12*PI/6*(Math.pow(7,1.5)-1),h:"Area = (π/6)((1 + 4H)^(3/2) − 1) with H = 1.5, so 1 + 4H = 7.",s:"Area = (π/6)(7^(3/2) − 1) = (π/6)(17.520) ≈ 9.173 m²\nCost ≈ 12 · 9.173 ≈ 110.1"}];
+let pi=0,pdone=PSX.map(()=>false);
+function dPS(){const p=PSX[pi];$("pqt").textContent=`Problem ${pi+1}. ${p.t}`;$("pans").value="";$("pfb").textContent="";$("pso").style.display="none";
+$("pnav").innerHTML="";PSX.forEach((_,i)=>{const b=document.createElement("button");b.className="btn"+(i==pi?" on":"");b.textContent=i+1+(pdone[i]?" ✓":"");b.onclick=()=>{pi=i;dPS()};$("pnav").append(b)});$("pscore").textContent=`   ${pdone.filter(Boolean).length} of ${PSX.length} solved`}
+$("pchk").onclick=()=>{const a=ansv($("pans")),p=PSX[pi];if(!isFinite(a)){$("pfb").innerHTML='<span class="no">Enter a number or an expression.</span>';return}
+if(Math.abs(a-p.ans)<=Math.max(.01,.005*Math.abs(p.ans))){pdone[pi]=true;const sc2=p.s;dPS();$("pfb").innerHTML='<span class="ok">Correct! ≈ '+fm(p.ans)+".</span>";$("pso").style.display="block";$("pso").textContent=sc2}else $("pfb").innerHTML='<span class="no">Not quite.</span> Try the hint or show the solution.'};
+$("pans").onkeydown=e=>{if(e.key=="Enter")$("pchk").onclick()};$("phint").onclick=()=>$("pfb").textContent="Hint: "+PSX[pi].h;$("psol").onclick=()=>{$("pso").style.display="block";$("pso").textContent=PSX[pi].s};
+/* ---- tabs ---- */
+function tab(n){[1,2,3,4,5].forEach(i=>{$("p"+i).classList.toggle("on",i==n);$("b"+i).setAttribute("aria-selected",i==n)});if(n==1)dVis();if(n==4)dPS();if(n==5)dQ()}
+[1,2,3,4,5].forEach(i=>$("b"+i).onclick=()=>tab(i));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{$("vs").value=b.dataset.go;tab(1);scrollTo(0,0)});
+newQ();dVis();
+</script>
+</body>
+</html>
